@@ -22,9 +22,14 @@ html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
 #splash img { width: 160px; height: 160px; border-radius: 28px; box-shadow: 0 4px 18px rgba(0,0,0,.12); }
 #open { display: none; background: #1aa3e8; color: #fff; text-decoration: none; padding: 12px 28px; border-radius: 12px; font-size: 17px; }
 #splash.hide { display: none; }
+#xmas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
+html.xm #xmas { display: block; }
+#splash { z-index: 1; }
+#app { z-index: 2; }
 </style>
 </head>
 <body>
+<canvas id="xmas" aria-hidden="true"></canvas>
 <div id="splash">
   <img src="icon-512.png" alt="BE A DRIVER">
   <div id="msg">جاري فتح التطبيق…</div>
@@ -45,6 +50,25 @@ setTimeout(function () {
   document.getElementById('msg').textContent = 'لو التطبيق مافتحش، دوس هنا:';
   document.getElementById('open').style.display = 'inline-block';
 }, 12000);
+</script>
+<script>
+// موسم الكريسماس كل سنة لوحده (20/12 لحد 7/1): تلج خافت من أول ما اللينك يفتح، وبيقف لما التطبيق يظهر
+(function(){try{
+var d=new Date(),m=d.getMonth()+1,g=d.getDate();if(!((m===12&&g>=20)||(m===1&&g<=7))||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+var c=document.getElementById('xmas');if(!c||!c.getContext)return;
+document.documentElement.classList.add('xm');
+var x=c.getContext('2d'),W=0,H=0,R=1,P=[],run=true,last=0;
+function mk(any){var r=Math.random()<.18?2.6+Math.random()*1.8:.9+Math.random()*1.7;return{x:Math.random()*W,y:any?Math.random()*H:-8-Math.random()*30,r:r,v:10+r*7+Math.random()*8,s:Math.random()*6.28,sw:6+Math.random()*16,f:.4+Math.random()*.9,a:r>2.5?.5+Math.random()*.2:.6+Math.random()*.3};}
+function size(){R=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*R;c.height=H*R;x.setTransform(R,0,0,R,0,0);var n=Math.round(Math.min(110,Math.max(40,W*H/9000)));while(P.length<n)P.push(mk(true));P.length=n;}
+function tick(t){if(!run)return;var dt=Math.min(.05,(t-(last||t))/1000);last=t;x.clearRect(0,0,W,H);
+for(var i=0;i<P.length;i++){var p=P[i];p.y+=p.v*dt;p.s+=p.f*dt;if(p.y>H+8){P[i]=mk(false);continue;}
+x.globalAlpha=p.a;x.fillStyle='#9CC0D6';x.beginPath();x.arc(p.x+Math.sin(p.s)*p.sw,p.y,p.r,0,6.283);x.fill();}
+requestAnimationFrame(tick);}
+size();addEventListener('resize',size);
+document.addEventListener('visibilitychange',function(){if(document.hidden)run=false;else if(!ready&&!run){run=true;last=0;requestAnimationFrame(tick);}});
+window.addEventListener('message',function(e){if(e.data==='bad-ready')setTimeout(function(){run=false;c.remove();},600);});
+requestAnimationFrame(tick);
+}catch(e){}})();
 </script>
 </body>
 </html>
